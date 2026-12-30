@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <title>CUPMATCH | Beer-Pong-Turnierverwaltung</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><div class="brand-mark" aria-hidden="true"><span></span></div><div>CUP<span>MATCH</span><small>BEER-PONG TURNIER</small></div></div>
+      <div class="top-actions">
+        <span class="save-state" id="saveState" role="status">Bereit</span>
+        <button class="button secondary compact" id="exportBtn" type="button">Export</button>
+        <label class="button secondary compact file-button" for="importFile">Import<input id="importFile" type="file" accept=".json,application/json"></label>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section id="setupScreen" class="setup-layout" aria-labelledby="setupTitle">
+      <div class="setup-intro">
+        <p class="eyebrow">Turnierverwaltung</p>
+        <h1 id="setupTitle">Dein Turnier.<br><em>Dein Spiel.</em></h1>
+        <p class="intro-text">Plane die Begegnungen, erfasse Ergebnisse und finde die besten Teams und Becherschützen.</p>
+        <div class="steps" aria-label="Erstellungsschritte">
+          <div class="step current"><span>1</span><div><strong>Turnier konfigurieren</strong><small>Teams, Modus und Qualifikation</small></div></div>
+          <div class="step"><span>2</span><div><strong>Spieler eintragen</strong><small>Zwei Spieler pro Team</small></div></div>
+          <div class="step"><span>3</span><div><strong>Turnier starten</strong><small>Spielplan und Live-Ranglisten</small></div></div>
+        </div>
+      </div>
+      <form class="panel setup-card" id="setupForm">
+        <div class="panel-heading"><div><p class="eyebrow">Schritt 1 von 2</p><h2>Turnier erstellen</h2></div></div>
+        <div class="form-grid">
+          <label>Anzahl der Teams<select id="teamCount" required></select><small>Zwei Spieler pro Team</small></label>
+          <label>Turniermodus<select id="mode" required><option value="groups">Gruppenmodus</option><option value="league">Jeder-gegen-Jeden</option></select></label>
+          <label id="groupsField">Anzahl der Gruppen<select id="groupCount"></select></label>
+          <label id="qualifyField">Qualifikation pro Gruppe<select id="qualifyCount"></select></label>
+        </div>
+        <div id="setupPreview" class="configuration-preview" aria-live="polite"></div>
+        <p class="error" id="setupError" role="alert"></p>
+        <button class="button primary wide" type="submit">Weiter zur Teameingabe <span aria-hidden="true">→</span></button>
+        <p class="field-note">Alle Daten bleiben lokal in diesem Browser. Keine Anmeldung erforderlich.</p>
+      </form>
+    </section>
+    <section id="teamScreen" hidden aria-labelledby="teamTitle">
+      <div class="page-heading"><div><p class="eyebrow">Schritt 2 von 2</p><h1 id="teamTitle">Teams aufstellen</h1><p id="teamMeta" class="muted"></p></div><button class="button secondary" id="backBtn" type="button">← Konfiguration</button></div>
+      <form id="teamForm">
+        <div class="team-grid" id="teamInputs"></div>
+        <p class="error" id="teamError" role="alert"></p>
+        <div class="sticky-actions"><span class="muted">Jedes Team benötigt zwei Spielernamen.</span><button class="button primary" type="submit">Turnier starten <span aria-hidden="true">→</span></button></div>
+      </form>
+    </section>
+    <section id="appScreen" hidden>
+      <div class="page-heading app-heading">
+        <div><p class="eyebrow" id="phaseLabel">Turnier läuft</p><h1>Beer-Pong <em>Cup</em></h1><p id="tournamentMeta" class="muted"></p></div>
+        <div class="heading-actions"><button class="button secondary" id="editTeamsBtn" type="button">Teams bearbeiten</button><button class="button secondary danger" id="resetBtn" type="button">Zurücksetzen</button></div>
+      </div>
+      <nav class="tabs" aria-label="Turnierbereiche">
+        <button type="button" class="tab" data-view="overview">Übersicht</button>
+        <button type="button" class="tab" data-view="schedule">Spielplan</button>
+        <button type="button" class="tab" data-view="groups">Gruppen</button>
+        <button type="button" class="tab" data-view="knockout">KO-Phase</button>
+        <button type="button" class="tab" data-view="shooters">Becherschützen</button>
+      </nav>
+      <div id="viewRoot" tabindex="-1"></div>
+    </section>
+    <section id="printRoot" aria-label="Druckansicht"></section>
+  </main>
+  <dialog id="matchDialog" aria-labelledby="matchTitle">
+    <form id="matchForm" novalidate>
+      <div class="dialog-heading"><div><p class="eyebrow" id="matchInfo"></p><h2 id="matchTitle">Ergebnis eintragen</h2></div><button class="close-button" type="button" data-close="matchDialog" aria-label="Schließen">×</button></div>
+      <div class="score-grid">
+        <label><span id="scoreLabelA">Team A</span><input id="scoreA" type="number" inputmode="numeric" min="0" max="999" step="1" required placeholder="0"></label>
+        <span class="score-divider" aria-hidden="true">:</span>
+        <label><span id="scoreLabelB">Team B</span><input id="scoreB" type="number" inputmode="numeric" min="0" max="999" step="1" required placeholder="0"></label>
+      </div>
+      <h3 class="subheading">Individuelle Becherschützen</h3>
+      <p class="field-note">Die Summe der beiden Spieler muss dem jeweiligen Teamergebnis entsprechen.</p>
+      <div id="shooterInputs" class="shooter-grid"></div>
+      <div id="shootoutField" class="shootout-box" hidden>
+        <h3>Stechen</h3><p class="field-note">Ein Gleichstand in der KO-Phase muss durch ein separates Stechen entschieden werden.</p>
+        <div class="form-grid"><label id="tieLabelWrapA"><span id="tieLabelA">Team A</span><input id="tieA" type="number" inputmode="numeric" min="0" max="999" step="1"></label><label><span id="tieLabelB">Team B</span><input id="tieB" type="number" inputmode="numeric" min="0" max="999" step="1"></label></div>
+      </div>
+      <p class="error" id="matchError" role="alert"></p>
+      <div class="dialog-actions"><button class="button secondary danger" id="deleteResult" type="button">Ergebnis löschen</button><button class="button primary" type="submit">Ergebnis speichern</button></div>
+    </form>
+  </dialog>
+  <dialog id="teamsDialog" aria-labelledby="editTitle">
+    <form id="editTeamsForm">
+      <div class="dialog-heading"><h2 id="editTitle">Teams bearbeiten</h2><button class="close-button" type="button" data-close="teamsDialog" aria-label="Schließen">×</button></div>
+      <p class="field-note">Spielstände bleiben erhalten. Spielernamen werden in allen Statistiken aktualisiert.</p>
+      <div id="editTeamInputs" class="edit-team-list"></div>
+      <p class="error" id="editTeamsError" role="alert"></p>
+      <div class="dialog-actions"><button class="button secondary" type="button" data-close="teamsDialog">Abbrechen</button><button class="button primary" type="submit">Änderungen speichern</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><p class="noscript">Bitte JavaScript aktivieren, um das Turnier zu verwalten.</p></noscript>
+</body>
+</html>
